@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -16,18 +17,19 @@ class WeatherScreen extends StatefulWidget {
 }
 
 class _WeatherScreenState extends State<WeatherScreen> {
+  final TextEditingController cityController = TextEditingController();
+  String cityName = "London";
   Future<Map<String, dynamic>> getCurrentWeather() async {
   try {
-    String CityName = "London";
     final res = await http.get(
       Uri.parse(
-        "http://api.openweathermap.org/data/2.5/forecast?q=$CityName&APPID=$OpenWeatherAPIKey"
+        "http://api.openweathermap.org/data/2.5/forecast?q=$cityName&APPID=$OpenWeatherAPIKey"
       ),
     );
     final data = jsonDecode(res.body);
 
     if (data["cod"] != "200") {
-      throw 'An unexpected error occurred';
+      throw data["message"] ?? 'City not found';
     }
     // Get Kelvin value and convert to Fahrenheit
     // double kelvin = data['main']['temp'];
@@ -55,7 +57,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
             onPressed: () {
               // Add refresh functionality here
 
-              setState(() {});
+              setState(() {
+    
+              });
             },
           ),
         ],
@@ -68,7 +72,36 @@ class _WeatherScreenState extends State<WeatherScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if(snapshot.hasError){
-            return Text(snapshot.error.toString());
+            return Padding(
+    padding: const EdgeInsets.all(16.0),
+    child: Column(
+      children: [
+        TextField(
+          controller: cityController,
+          decoration: InputDecoration(
+            hintText: "Enter city name",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            setState(() {
+              cityName = cityController.text;
+            });
+          },
+          child: Text("Get Weather"),
+        ),
+        SizedBox(height: 20),
+        Text(
+          snapshot.error.toString(),
+          style: TextStyle(fontSize: 18, color: Colors.red),
+        ),
+        Text("Tap refresh or enter a new city."),
+      ],
+    ),
+  );
           }
           final data=snapshot.data!;
           
@@ -77,7 +110,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
           final CurrentPressure=data['list'][0]['main']['pressure'];
           final CurrentHumidity=data['list'][0]['main']['humidity'];
           final CurrentWindSpeed=data['list'][0]['wind']['speed'];
-
           return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -91,6 +123,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
+
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: BackdropFilter(
@@ -99,6 +132,31 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       padding:  EdgeInsets.all(16.0),
                       child: Column(
                         children: [
+                        
+                          // Text("London", style: TextStyle(
+                          //   fontSize: 40, fontWeight: FontWeight.bold
+                          // ),
+                          // ),
+                          TextField(
+                            controller: cityController,
+                            decoration: InputDecoration(
+                              hintText: "Enter city name",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                // Update the city name and fetch new weather data
+                                // You might want to add validation here
+                                 cityName = cityController.text;
+                                // Call your method to fetch weather data for the new city
+                              });
+                            },
+                            child: Text("Get Weather"),
+                          ),
                           Text("${CurrentTemp}°F", style:TextStyle(
                             fontSize: 32, fontWeight: FontWeight.bold
                           ),
