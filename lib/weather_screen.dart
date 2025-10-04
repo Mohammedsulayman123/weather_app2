@@ -5,8 +5,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:weather_app2/Hourly_Forcast_Item.dart';
 import 'package:weather_app2/Additional_info.dart';
+import 'User_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'serects.dart';
+import 'Login_page.dart';
 
 class WeatherScreen extends StatefulWidget {
   
@@ -52,6 +55,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
            ),
         centerTitle: true,
         actions: [
+          IconButton(onPressed: () {
+            FirebaseAuth.instance.signOut();
+            Navigator.pushNamed(context, '/login_page');
+          }, icon: const Icon(Icons.logout)),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () {
@@ -91,6 +98,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
               cityName = cityController.text;
             });
           },
+          
           child: Text("Get Weather"),
         ),
         SizedBox(height: 20),
